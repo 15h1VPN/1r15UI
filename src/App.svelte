@@ -237,10 +237,10 @@
 </script>
 
 <header id="top">
-  <strong>crystallix</strong>
+  <strong>1r15UI</strong>
   <nav>
     <a href="#catalog">Компоненты</a><a href="#tokens">Токены</a><a
-      href="https://github.com/iamthelaughingsun/crystallix-ui"
+      href="https://github.com/iamthelaughingsun/1r15UI"
     >
       GitHub ↗
     </a>

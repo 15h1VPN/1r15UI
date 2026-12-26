@@ -22,11 +22,7 @@ try {
     const glitch = p.getByRole("switch", { name: "Глитчи" });
     assert.equal(await glitch.count(), 1);
     await glitch.click();
-    for (const key of ["paper", "signal", "iris"]) {
-      await p.locator("[data-preset=" + key + "]").click();
-      assert.equal(await p.locator("html").getAttribute("data-cx-theme"), key);
-      assert(await p.evaluate(() => document.body.scrollWidth <= innerWidth));
-    }
+    assert.equal(await p.locator("[data-preset]").count(), 0);
     const motion = () =>
       p
         .locator(".intro .cx-eye .shard")

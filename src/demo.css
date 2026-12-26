@@ -199,39 +199,12 @@ footer {
 .sample [data-cx="box"] summary {
   color: var(--cx-acid);
 }
-.deck,
-.deck [role="group"],
 .panelhead {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
-}
-.deck {
-  margin: 18px 0;
-}
-.deck [role="group"] {
-  gap: 3px;
-}
-.deck [data-preset] {
-  border: 1px solid var(--cx-line);
-  background: transparent;
-  color: var(--cx-fg);
-  font: 14px var(--cx-mono);
-  padding: 0 16px;
-  min-height: 44px;
-  cursor: pointer;
-  text-transform: uppercase;
-}
-.deck [data-preset][aria-pressed="true"] {
-  color: var(--cx-bg);
-  background: var(--cx-acid);
-  border-color: transparent;
-}
-.deck [data-preset]:focus-visible {
-  outline: 2px solid var(--cx-fg);
-  outline-offset: 3px;
 }
 .intro {
   margin-top: 24px;
@@ -273,56 +246,9 @@ aside {
   border: 1px solid var(--cx-line);
   clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 0 100%);
 }
-[data-cx-theme="paper"] :is(aside, .sample, .deck [data-preset]) {
-  clip-path: none;
-  border-radius: 26px;
-}
-[data-cx-theme="paper"] h1 {
-  font-family: Georgia, serif;
-  font-style: italic;
-  letter-spacing: -0.07em;
-  transform: none;
-  color: var(--cx-acid);
-}
-[data-cx-theme="paper"] .scope::before {
-  background: repeating-radial-gradient(
-    circle,
-    var(--cx-acid) 0 1px,
-    transparent 1px 14px
-  );
-  opacity: 0.16;
-  border-radius: 50%;
-}
-[data-cx-theme="signal"] h1 {
-  font:
-    900 clamp(60px, 9vw, 112px)/1 "Unbounded Variable",
-    sans-serif;
-  letter-spacing: -0.12em;
-  transform: scaleX(0.86);
-  transform-origin: left;
-}
-[data-cx-theme="signal"] aside {
-  clip-path: none;
-  border-top: 8px solid var(--cx-acid);
-}
-[data-cx-theme="signal"] .scope::before {
-  background: repeating-linear-gradient(
-    -45deg,
-    var(--cx-acid) 0 4px,
-    transparent 4px 11px
-  );
-  opacity: 0.18;
-  clip-path: polygon(0 35%, 100% 10%, 100% 55%, 0 80%);
-}
 @media (max-width: 760px) {
   .scope {
     margin-top: -10px;
-  }
-  .deck [data-preset] {
-    padding-inline: 12px;
-  }
-  .deck {
-    gap: 4px;
   }
   .intro {
     margin-top: 12px;

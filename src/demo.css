@@ -1,0 +1,76 @@
+@import "@fontsource-variable/unbounded/index.css";
+
+@import "@fontsource/ibm-plex-mono/latin-400.css";
+@import "@fontsource/ibm-plex-mono/cyrillic-400.css";
+body {
+  max-width: 1020px;
+  margin: auto;
+  background: var(--cx-bg);
+  color: var(--cx-fg);
+  padding: 32px;
+  font: 16px var(--cx-mono);
+}
+header,
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+header {
+  border-bottom: 1px solid #454649;
+  padding-bottom: 24px;
+  color: var(--cx-muted);
+}
+strong {
+  font: 800 24px var(--cx-display);
+  transform: skew(-10deg);
+  color: white;
+  letter-spacing: -2px;
+}
+main {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8%;
+  align-items: center;
+  margin-top: 44px;
+}
+aside {
+  background: var(--cx-panel);
+  padding: 32px;
+  min-height: 370px;
+}
+h1 {
+  font: 900 78px/1 var(--cx-display);
+  letter-spacing: -6px;
+  margin: 0;
+  transform: skew(-10deg);
+}
+h1 span {
+  color: var(--cx-pink);
+}
+.options {
+  margin: 20px 0 28px;
+}
+.row {
+  margin-top: 22px;
+}
+small {
+  color: var(--cx-muted);
+}
+@media (max-width: 760px) {
+  body {
+    padding: 16px;
+  }
+  main {
+    display: block;
+  }
+  aside {
+    margin-top: 34px;
+    padding: 16px;
+  }
+  h1 {
+    font-size: 52px;
+  }
+}

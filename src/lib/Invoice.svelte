@@ -11,6 +11,6 @@
   } = $props();
 </script>
 
-<div data-cx="box">
+<div data-cx="box" data-design="Invoice">
   <div class="cx-row">№ {number}<PaymentStatus {state} /><b>{amount}</b></div>
 </div>

@@ -15,7 +15,7 @@
   } = $props();
 </script>
 
-<div data-cx="box">
+<div data-cx="box" data-design="PriceCard">
   <div class="cx-row"><b>{name}</b>{price}</div>
   <ul>
     {#each features as f}<li>{f}</li>{/each}

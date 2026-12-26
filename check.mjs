@@ -15,7 +15,31 @@ try {
       process.env.SHOWCASE_URL || pathToFileURL("demo/index.html").href,
     );
     await p.evaluate(() => document.fonts.ready);
-    const role = (r) => p.getByRole(r).first();
+    const role = (r) =>
+      r === "switch"
+        ? p.getByRole(r, { name: "Автоподключение" })
+        : p.getByRole(r).first();
+    const glitch = p.getByRole("switch", { name: "Глитчи" });
+    assert.equal(await glitch.count(), 1);
+    await glitch.click();
+    for (const key of ["paper", "signal", "iris"]) {
+      await p.locator("[data-preset=" + key + "]").click();
+      assert.equal(await p.locator("html").getAttribute("data-cx-theme"), key);
+      assert(await p.evaluate(() => document.body.scrollWidth <= innerWidth));
+    }
+    const motion = () =>
+      p
+        .locator(".intro .cx-eye .shard")
+        .first()
+        .evaluate((el) => getComputedStyle(el).animationName);
+    assert.equal(await motion(), "none");
+    await p.emulateMedia({ reducedMotion: "no-preference" });
+    assert.notEqual(await motion(), "none");
+    await p.reload();
+    assert.equal(await glitch.getAttribute("aria-checked"), "true");
+    await glitch.click();
+    assert.equal(await motion(), "none");
+    await p.emulateMedia({ reducedMotion: "reduce" });
     assert.equal(await role("switch").count(), 1);
     await p.screenshot({ path: `iris-${width}.png`, fullPage: false });
     assert(await p.evaluate(() => document.body.scrollWidth <= innerWidth));

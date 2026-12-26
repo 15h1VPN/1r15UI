@@ -7,7 +7,7 @@
     }).format(v / 100);
 </script>
 
-<div data-cx="box">
+<div data-cx="box" data-design="OrderSummary">
   {#if Number.isSafeInteger(subtotal) && Number.isSafeInteger(discount) && subtotal >= discount && discount >= 0}<div
       class="cx-row"
     >

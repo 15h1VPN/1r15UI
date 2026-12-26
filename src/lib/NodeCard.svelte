@@ -8,7 +8,7 @@
     $props();
 </script>
 
-<div data-cx="box">
+<div data-cx="box" data-design="NodeCard">
   <div class="cx-row">
     <b>{name}</b><span data-tone={online ? "ok" : "error"}>
       {online ? "В сети" : "Офлайн"}

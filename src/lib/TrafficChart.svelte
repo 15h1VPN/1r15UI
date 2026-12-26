@@ -7,7 +7,7 @@
   let peak = $derived(points.reduce((m, p) => Math.max(m, p.value), 1));
 </script>
 
-<div data-cx="box">
+<div data-cx="box" data-design="TrafficChart">
   <div class="cx-chart">
     {#each points as pt, i}<button
         aria-label={`${pt.label}: ${pt.value} ${unit}`}

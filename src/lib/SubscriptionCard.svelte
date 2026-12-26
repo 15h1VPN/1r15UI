@@ -16,7 +16,7 @@
   } = $props();
 </script>
 
-<div data-cx="box">
+<div data-cx="box" data-design="SubscriptionCard">
   <div class="cx-row"><b>{plan}</b>До {end}</div>
   <TrafficMeter {used} {limit} /><Button onclick={onrenew}>Продлить</Button>
 </div>

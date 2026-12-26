@@ -201,21 +201,44 @@
       copied = "error" + id;
     }
   }
-  const palette = [
-    "bg",
-    "panel",
-    "fg",
-    "muted",
-    "line",
-    "acid",
-    "pink",
-    "error",
-  ].map((name) => ({
-    name,
-    hex: getComputedStyle(document.documentElement)
-      .getPropertyValue("--cx-" + name)
-      .trim(),
-  }));
+  const themes = ["iris", "signal", "paper"];
+  function stored(key: string) {
+    try {
+      return localStorage.getItem("cx:" + key);
+    } catch {
+      return null;
+    }
+  }
+  const saved = stored("theme");
+  let theme = $state(saved && themes.includes(saved) ? saved : "iris");
+  let glitch = $state(stored("glitch") === "true");
+  let palette = $state<{ name: string; hex: string }[]>([]);
+  $effect(() => {
+    const root = document.documentElement;
+    root.dataset.cxTheme = theme;
+    root.dataset.cxGlitch = String(glitch);
+    try {
+      localStorage.setItem("cx:theme", theme);
+      localStorage.setItem("cx:glitch", String(glitch));
+    } catch {
+      /* Storage is optional in private windows. */
+    }
+    palette = [
+      "bg",
+      "panel",
+      "fg",
+      "muted",
+      "line",
+      "acid",
+      "pink",
+      "error",
+    ].map((name) => ({
+      name,
+      hex: getComputedStyle(document.documentElement)
+        .getPropertyValue("--cx-" + name)
+        .trim(),
+    }));
+  });
 </script>
 
 <header id="top">
@@ -229,10 +252,24 @@
   </nav>
 </header>
 <main>
+  <div class="deck">
+    <div role="group" aria-label="Стиль">
+      {#each themes as preset}<button
+          data-preset={preset}
+          aria-pressed={theme === preset}
+          onclick={() => (theme = preset)}
+        >
+          {preset}
+        </button>{/each}
+    </div>
+    <Switch label="Глитчи" bind:checked={glitch} />
+  </div>
   <div class="intro">
     <section>
       <h1>IRIS<span>_</span></h1>
-      <Iris state={loading ? "sync" : on ? "on" : "off"} />
+      <div class="scope">
+        <Iris state={loading ? "sync" : on ? "on" : "off"} />
+      </div>
       <div class="row">
         <Button onclick={toggle} {loading}>
           {on ? "Отключить" : "Подключить"}
@@ -240,6 +277,9 @@
       </div>
     </section>
     <aside>
+      <div class="panelhead">
+        Панель клиента <span aria-hidden="true">◢◢◢</span>
+      </div>
       <Tabs
         label="Настройки"
         value="profile"
@@ -297,15 +337,18 @@
       </div>
     </section>{/each}
   <section id="tokens">
-    <h2>Токены IRIS</h2>
+    <h2>Токены / {theme.toUpperCase()}</h2>
+    <pre><code
+        >{`<html data-cx-theme="${theme}" data-cx-glitch="${glitch}">`}</code
+      ></pre>
     <div class="colors">
       {#each palette as c}<div>
           <i style:background={c.hex}></i>--cx-{c.name}<br />{c.hex}
         </div>{/each}
     </div>
-    <h3>Unbounded / Аа 01</h3>
+    <h3>{theme === "signal" ? "IBM Plex Mono" : "Unbounded"} / Аа 01</h3>
     <p>IBM Plex Mono / Аа 01</p>
-    <p>Срез угла — var(--cx-cut) · 12 px</p>
+    <p>Срез угла — var(--cx-cut)</p>
   </section>
   <footer><a href="#top">К началу ↑</a></footer>
 </main>

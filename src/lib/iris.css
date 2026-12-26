@@ -23,7 +23,7 @@
 }
 [data-cx] :focus-visible,
 [data-cx]:focus-visible {
-  outline: 2px solid white;
+  outline: 2px solid var(--cx-fg);
   outline-offset: 3px;
 }
 [data-cx="button"] {
@@ -179,7 +179,7 @@
   .cx-eye .lid {
     transition: transform 0.32s;
   }
-  .cx-eye[data-state="sync"] .shard {
+  [data-cx-glitch="true"] .cx-eye[data-state="sync"] .shard {
     animation: cx-shift 0.42s ease-in-out alternate 2;
   }
 }
@@ -248,7 +248,7 @@
   border: 1px solid var(--cx-line);
   padding: 12px;
   min-height: 46px;
-  color-scheme: dark;
+  color-scheme: var(--cx-scheme, dark);
   resize: vertical;
 }
 [data-cx="box"] .cx-choice[aria-pressed="true"] {
@@ -338,4 +338,205 @@
 [data-cx="float"] [data-highlighted] {
   background: var(--cx-acid);
   color: var(--cx-bg);
+}
+[data-cx-theme="signal"] {
+  --cx-bg: #100e0b;
+  --cx-panel: #211c18;
+  --cx-acid: #ff7041;
+  --cx-pink: #fff073;
+  --cx-error: #ff9489;
+  --cx-fg: #fff6e2;
+  --cx-muted: #c6bbac;
+  --cx-line: #998779;
+  --cx-cut: 0px;
+  --cx-display: var(--cx-mono);
+}
+[data-cx-theme="paper"] {
+  --cx-bg: #e9edf7;
+  --cx-panel: #fff;
+  --cx-fg: #111c39;
+  --cx-line: #677493;
+  --cx-muted: #465474;
+  --cx-acid: #163ed2;
+  --cx-pink: #d80055;
+  --cx-error: #aa1848;
+  --cx-scheme: light;
+  --cx-cut: 0px;
+}
+[data-cx-theme="paper"]
+  :is(
+    [data-cx="button"],
+    [data-cx="field"] :is(input, textarea, select),
+    [data-cx="control"] [role="switch"],
+    [role="switch"] span,
+    .cx-choice
+  ) {
+  border-radius: 24px;
+  clip-path: none;
+}
+[data-cx-theme="paper"] [data-cx="button"]:enabled:hover {
+  background: #111c39;
+  color: white;
+}
+[data-cx-theme="signal"] [data-cx="button"] {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+  box-shadow: inset 0 -4px #0005;
+}
+[data-cx-theme="signal"] [data-cx="tabs"] [aria-selected="true"] {
+  background: var(--cx-acid);
+  color: var(--cx-bg);
+  padding-inline: 10px;
+}
+[data-cx="box"][data-design] {
+  container-type: inline-size;
+}
+[data-design="PriceCard"],
+[data-design="SubscriptionCard"],
+[data-design="Balance"] {
+  padding: clamp(14px, 3vw, 26px);
+  background: var(--cx-bg);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+[data-design="PriceCard"]::before,
+[data-design="Balance"]::before,
+[data-design="SubscriptionCard"]::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto auto;
+  width: 48%;
+  height: 100%;
+  background: repeating-linear-gradient(
+    115deg,
+    var(--cx-acid) 0 2px,
+    transparent 2px 9px
+  );
+  opacity: 0.2;
+  clip-path: polygon(45% 0, 100% 0, 100% 100%, 0 100%);
+  z-index: -1;
+}
+[data-design="Balance"]::before {
+  background: repeating-radial-gradient(
+    ellipse at 100% 50%,
+    var(--cx-pink) 0 2px,
+    transparent 2px 8px
+  );
+  clip-path: none;
+}
+[data-design="SubscriptionCard"]::before {
+  background: repeating-conic-gradient(
+    from 25deg at 90% 15%,
+    var(--cx-acid) 0 2deg,
+    transparent 2deg 9deg
+  );
+}
+[data-design="PriceCard"] ul {
+  list-style-type: "↳  ";
+  padding-left: 24px;
+  line-height: 2;
+}
+[data-design="PriceCard"] li::marker {
+  color: var(--cx-acid);
+}
+[data-design="PriceCard"] .cx-row b,
+[data-design="SubscriptionCard"] .cx-row b,
+[data-design="Balance"] .cx-row:first-child b,
+[data-design="Metric"] .cx-row b {
+  font: 750 clamp(22px, 8cqw, 42px)/1.2 var(--cx-display);
+  letter-spacing: -0.06em;
+  color: var(--cx-acid);
+}
+[data-design="Metric"] .cx-row span {
+  border: 1px solid currentColor;
+  padding: 6px;
+  transform: skew(-6deg);
+}
+[data-design="Invoice"],
+[data-design="OrderSummary"] {
+  background: var(--cx-bg);
+  border-block: 2px dashed var(--cx-line);
+  padding: 16px;
+}
+[data-design="Invoice"]::after {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 24px;
+  margin-top: 12px;
+  background: repeating-linear-gradient(
+    90deg,
+    currentColor 0 3px,
+    transparent 3px 6px,
+    currentColor 6px 7px,
+    transparent 7px 10px,
+    currentColor 10px 15px,
+    transparent 15px 20px
+  );
+  opacity: 0.55;
+}
+[data-design="OrderSummary"] .cx-row:last-child b {
+  color: var(--cx-acid);
+  font-size: 20px;
+}
+[data-design="NodeCard"] .cx-row {
+  margin-bottom: 18px;
+}
+[data-design="NodeCard"] .cx-row b {
+  font-size: 20px;
+}
+[data-design="NodeCard"] [data-tone]::before {
+  content: "◉  ";
+}
+[data-design="NodeCard"] meter {
+  mask: repeating-linear-gradient(90deg, black 0 9px, transparent 9px 12px);
+}
+[data-design="TrafficChart"] .cx-chart i {
+  background-image: repeating-linear-gradient(
+    0deg,
+    #0004 0 2px,
+    transparent 2px 7px
+  );
+  clip-path: polygon(0 10px, 100% 0, 100% 100%, 0 100%);
+}
+[data-cx-theme="paper"] [data-design="TrafficChart"] .cx-chart i {
+  clip-path: none;
+  border-radius: 20px 20px 0 0;
+  background-image: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-cx-glitch="true"] .cx-eye:not([data-state="sync"]) .shard {
+    animation: cx-break 5.7s steps(1, end) infinite;
+  }
+  [data-cx-glitch="true"] .cx-eye .shard:nth-child(4n) {
+    animation-direction: reverse;
+  }
+  [data-cx-glitch="true"] [data-cx="button"]:enabled:hover {
+    animation: cx-offset 0.24s steps(2) 1;
+  }
+}
+@keyframes cx-break {
+  0%,
+  6%,
+  100% {
+    transform: none;
+  }
+  1% {
+    transform: translateX(-22px);
+  }
+  3% {
+    transform: translateX(12px);
+  }
+  5% {
+    transform: translateX(-4px);
+  }
+}
+@keyframes cx-offset {
+  40% {
+    box-shadow:
+      inset 0 -5px var(--cx-pink),
+      inset 6px 0 var(--cx-acid);
+  }
 }

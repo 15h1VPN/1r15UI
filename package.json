@@ -1,11 +1,12 @@
 {
   "name": "crystallix-ui",
   "version": "0.1.0",
-  "description": "",
+  "description": "IRIS UI kit for Crystallix, built with Svelte 5 and Bits UI",
   "scripts": {
     "build": "svelte-package && vite build",
     "test": "svelte-check --tsconfig ./tsconfig.json && npm run build && node check.mjs",
-    "dev": "vite"
+    "dev": "vite",
+    "prepare": "svelte-package"
   },
   "keywords": [],
   "type": "module",

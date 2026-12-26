@@ -11,13 +11,11 @@
       loading = false;
     }, 850);
   }
-  import ButtonDemo from "./examples/Button.svelte";
-  import InputDemo from "./examples/Input.svelte";
-  import CheckboxDemo from "./examples/Checkbox.svelte";
-  import SwitchDemo from "./examples/Switch.svelte";
-  import ConfirmDemo from "./examples/Confirm.svelte";
-  import TabsDemo from "./examples/Tabs.svelte";
-  import IrisDemo from "./examples/Iris.svelte";
+  import type { Component } from "svelte";
+  const views = import.meta.glob("./examples/*.svelte", {
+    import: "default",
+    eager: true,
+  }) as Record<string, Component>;
   const sources = import.meta.glob("./examples/*.svelte", {
     query: "?raw",
     import: "default",
@@ -29,39 +27,171 @@
       '"crystallix-ui";\n  import "crystallix-ui/iris.css"',
     );
   }
+  let query = $state("");
   const examples = [
     {
       id: "Button",
-      view: ButtonDemo,
+      group: "Основа",
       note: "Основная, контурная и опасная кнопки. Попробуй сохранить.",
     },
     {
       id: "Input",
-      view: InputDemo,
+      group: "Основа",
       note: "Очисти поле, чтобы увидеть ошибку.",
     },
     {
       id: "Checkbox",
-      view: CheckboxDemo,
+      group: "Основа",
       note: "Выбор опции. Пробел меняет состояние.",
     },
     {
       id: "Switch",
-      view: SwitchDemo,
+      group: "Основа",
       note: "Включение и выключение настройки.",
     },
     {
       id: "Confirm",
-      view: ConfirmDemo,
+      group: "Основа",
       note: "Escape закрывает окно и возвращает фокус.",
     },
-    { id: "Tabs", view: TabsDemo, note: "Переключай вкладки стрелками ← и →." },
+    {
+      id: "Tabs",
+      group: "Основа",
+      note: "Переключай вкладки стрелками ← и →.",
+    },
     {
       id: "Iris",
-      view: IrisDemo,
+      group: "Основа",
       note: "Три состояния знака. Глитч отключается при ограничении движения.",
     },
-  ];
+    { id: "Select", group: "Управление", note: "Выбор из списка." },
+    {
+      id: "Combobox",
+      group: "Управление",
+      note: "Подсказки и свободный ввод.",
+    },
+    {
+      id: "RadioGroup",
+      group: "Управление",
+      note: "Один вариант из нескольких.",
+    },
+    { id: "Range", group: "Управление", note: "Настраиваемый лимит." },
+    { id: "NumberField", group: "Управление", note: "Настраиваемый лимит." },
+    {
+      id: "Textarea",
+      group: "Управление",
+      note: "Многострочный ввод со счётчиком.",
+    },
+    { id: "Accordion", group: "Управление", note: "Справка и ответы." },
+    { id: "Popover", group: "Управление", note: "Подсказка по нажатию." },
+    {
+      id: "Menu",
+      group: "Управление",
+      note: "Действия с клавиатурной навигацией.",
+    },
+    {
+      id: "Tooltip",
+      group: "Управление",
+      note: "Подсказка при фокусе или наведении.",
+    },
+    {
+      id: "Drawer",
+      group: "Управление",
+      note: "Боковая панель с захватом фокуса.",
+    },
+    { id: "Alert", group: "Управление", note: "Ошибки и уведомления." },
+    {
+      id: "Skeleton",
+      group: "Управление",
+      note: "Загрузка списка без мерцания.",
+    },
+    { id: "Pagination", group: "Управление", note: "Навигация по страницам." },
+    { id: "DataTable", group: "Управление", note: "Поиск и сортировка строк." },
+    { id: "NodeCard", group: "Сеть", note: "Состояние и нагрузка ноды." },
+    {
+      id: "TrafficMeter",
+      group: "Сеть",
+      note: "Расход и превышение квоты. null — без лимита.",
+    },
+    {
+      id: "TrafficChart",
+      group: "Сеть",
+      note: "Выбери столбец для просмотра значения.",
+    },
+    {
+      id: "DeviceList",
+      group: "Сеть",
+      note: "Отзыв доступа с подтверждением.",
+    },
+    {
+      id: "AccessKey",
+      group: "Сеть",
+      note: "Скрыто до нажатия. Только демоданные.",
+    },
+    { id: "ConnectionLog", group: "Сеть", note: "История сессий." },
+    {
+      id: "ServerPicker",
+      group: "Сеть",
+      note: "Недоступные ноды исключены из выбора.",
+    },
+    { id: "Expiry", group: "Сеть", note: "Окончание доступа по времени UTC." },
+    { id: "PriceCard", group: "Продажи", note: "Тариф, состав и выбор." },
+    {
+      id: "BillingPeriod",
+      group: "Продажи",
+      note: "Срок и стоимость подписки.",
+    },
+    {
+      id: "PromoCode",
+      group: "Продажи",
+      note: "Введи IRIS для тестовой скидки.",
+    },
+    {
+      id: "OrderSummary",
+      group: "Продажи",
+      note: "Суммы в копейках. Итог для предварительного просмотра.",
+    },
+    {
+      id: "PaymentMethod",
+      group: "Продажи",
+      note: "Способ оплаты без сбора реквизитов.",
+    },
+    {
+      id: "PaymentStatus",
+      group: "Продажи",
+      note: "Ожидание, успех, ошибка и возврат.",
+    },
+    {
+      id: "Invoice",
+      group: "Продажи",
+      note: "Строка счёта с состоянием оплаты.",
+    },
+    { id: "Balance", group: "Продажи", note: "Доступный баланс и резерв." },
+    {
+      id: "SalesChart",
+      group: "Продажи",
+      note: "Выбери столбец для просмотра значения.",
+    },
+    {
+      id: "Metric",
+      group: "Продажи",
+      note: "Сравнение с предыдущим периодом.",
+    },
+    { id: "ReferralLink", group: "Продажи", note: "Копирование приглашения." },
+    {
+      id: "SubscriptionCard",
+      group: "Продажи",
+      note: "Сводка подписки и действие продления.",
+    },
+  ].map((e) => ({ ...e, view: views[`./examples/${e.id}.svelte`] }));
+  const filtered = $derived(
+    examples.filter((e) =>
+      `${e.group} ${e.id} ${e.note}`
+        .toLowerCase()
+        .includes(query.trim().toLowerCase()),
+    ),
+  );
+  const groups = [...new Set(examples.map((e) => e.group))];
   let copied = $state("");
   async function copy(code: string, id: string) {
     try {
@@ -121,16 +251,35 @@
     </aside>
   </div>
   <div id="catalog">
-    <h2>Компоненты</h2>
-    <nav>
-      {#each examples as e}<a href={"#" + e.id}>{e.id}</a>{/each}
-    </nav>
+    <h2>Компоненты / {examples.length}</h2>
+    <p>
+      Все данные тестовые. Кнопки не проводят платежи и не меняют настройки
+      серверов.
+    </p>
+    <Input
+      label="Поиск по каталогу"
+      placeholder="Тариф, нода, Button…"
+      bind:value={query}
+    />{#each groups as group}{#if filtered.some((e) => e.group === group)}<h3>
+          {group}
+        </h3>
+        <nav>
+          {#each filtered.filter((e) => e.group === group) as e}<a
+              href={"#" + e.id}
+            >
+              {e.id}
+            </a>{/each}
+        </nav>{/if}{/each}{#if !filtered.length}<p role="status">
+        Ничего не найдено
+      </p>{/if}
   </div>
-  {#each examples as e}
+  {#each filtered as e (e.id)}
     <section class="spec" id={e.id}>
       <div>
+        <small>{e.group}</small>
         <h3>{e.id}</h3>
         <p>{e.note}</p>
+        <a href="#catalog">↑ Каталог</a>
       </div>
       <div class="sample">
         <e.view />

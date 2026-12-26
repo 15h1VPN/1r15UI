@@ -40,13 +40,48 @@ try {
       "Input",
       "Checkbox",
       "Switch",
-      "Tabs",
       "Confirm",
+      "Tabs",
       "Iris",
+      "Select",
+      "Combobox",
+      "RadioGroup",
+      "Range",
+      "NumberField",
+      "Textarea",
+      "Accordion",
+      "Popover",
+      "Menu",
+      "Tooltip",
+      "Drawer",
+      "Alert",
+      "Skeleton",
+      "Pagination",
+      "DataTable",
+      "NodeCard",
+      "TrafficMeter",
+      "TrafficChart",
+      "DeviceList",
+      "AccessKey",
+      "ConnectionLog",
+      "ServerPicker",
+      "Expiry",
+      "PriceCard",
+      "BillingPeriod",
+      "PromoCode",
+      "OrderSummary",
+      "PaymentMethod",
+      "PaymentStatus",
+      "Invoice",
+      "Balance",
+      "SalesChart",
+      "Metric",
+      "ReferralLink",
+      "SubscriptionCard",
     ]) {
       const block = p.locator("#" + component);
       assert.equal(await block.count(), 1);
-      await block.locator("summary").click();
+      await block.locator("details > summary").last().click();
       assert(
         (await block.locator("pre").innerText()).includes("<" + component),
       );
@@ -57,6 +92,38 @@ try {
     await p.getByRole("button", { name: "Сбросить", exact: true }).click();
     await p.getByText("Настройки сброшены", { exact: true }).waitFor();
     assert(await p.evaluate(() => document.body.scrollWidth <= innerWidth));
+
+    await p.locator("#DataTable input").fill("zzzz");
+    await p
+      .locator("#DataTable")
+      .getByText("Нет совпадений", { exact: true })
+      .waitFor();
+    await p.locator("#PromoCode input").fill("IRIS");
+    await p.locator("#PromoCode button").first().click();
+    await p.locator("#PromoCode output").filter({ hasText: "20%" }).waitFor();
+    await p.locator("#Drawer button").first().click();
+    await role("dialog").waitFor();
+    await p.keyboard.press("Escape");
+    await role("dialog").waitFor({ state: "hidden" });
+    await p.locator("#Pagination .cx-row button").last().click();
+    assert.match(await p.locator("#Pagination output").innerText(), /2/);
+    await p.locator("#DeviceList .cx-row button").first().click();
+    await role("dialog").getByText("Отключить", { exact: true }).click();
+    assert.equal(await p.locator("#DeviceList .cx-row button").count(), 1);
+    await p.locator("#SalesChart .cx-chart button").last().click();
+    assert.match(await p.locator("#SalesChart output").innerText(), /5900/);
+    await p.locator("#ServerPicker .cx-choice").nth(1).click();
+    assert.equal(
+      await p
+        .locator("#ServerPicker .cx-choice")
+        .nth(1)
+        .getAttribute("aria-pressed"),
+      "true",
+    );
+    await p.locator("#catalog input").fill("PromoCode");
+    assert.equal(await p.locator(".spec").count(), 1);
+    await p.locator("#catalog input").fill("");
+    assert.equal(await p.locator(".spec").count(), 42);
     assert.deepEqual(errors, []);
     console.log(width, "PASS");
   }

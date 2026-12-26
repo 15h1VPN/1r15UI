@@ -1,0 +1,5 @@
+<script lang="ts">
+  import { Expiry } from "../lib";
+</script>
+
+<Expiry end="2027-01-15T00:00:00Z" now="2027-01-08T00:00:00Z" />

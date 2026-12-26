@@ -20,7 +20,7 @@
       <path
         d="M108 143L234 172L204 187ZM285 168L382 135L297 185ZM218 215L245 259L275 209L245 232Z"
       />
-      <g class={["lid",{closed:!open}]}>
+      <g class={["lid", { closed: !open }]}>
         <path d="M144 166L224 133L269 132L352 160L272 210L230 215Z" /><circle
           cx="248"
           cy="171"
@@ -61,7 +61,7 @@
       height={s[1]}
       viewBox={"0 " + s[0] + " 500 " + s[1]}
       overflow="hidden"
-      class={{shard:j % 2 === 1}}
+      class={{ shard: j % 2 === 1 }}
     >
       <use href={"#" + id} x="-5" color="var(--cx-pink)" /><use
         href={"#" + id}

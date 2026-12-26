@@ -172,3 +172,30 @@ footer {
     gap: 10px;
   }
 }
+#catalog h3 {
+  margin: 28px 0 0;
+  font-size: 17px;
+}
+#catalog nav {
+  gap: 0 20px;
+}
+.spec h3 {
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+.spec a {
+  display: inline-block;
+  margin-bottom: 12px;
+}
+.sample {
+  min-width: 0;
+}
+.sample output {
+  display: block;
+}
+.sample [data-cx="box"] details {
+  margin: 0;
+}
+.sample [data-cx="box"] summary {
+  color: var(--cx-acid);
+}

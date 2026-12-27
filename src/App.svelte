@@ -240,7 +240,7 @@
   <strong>1r15UI</strong>
   <nav>
     <a href="#catalog">Компоненты</a><a href="#tokens">Токены</a><a
-      href="https://github.com/iamthelaughingsun/1r15UI"
+      href="https://github.com/15h1VPN/1r15UI"
     >
       GitHub ↗
     </a>

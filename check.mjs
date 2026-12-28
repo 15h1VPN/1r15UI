@@ -15,6 +15,84 @@ try {
       process.env.SHOWCASE_URL || pathToFileURL("demo/index.html").href,
     );
     await p.evaluate(() => document.fonts.ready);
+    const board = p.locator("#workspace");
+    assert.equal(await board.locator("[data-cx=metric]").count(), 3);
+    await board.getByRole("button", { name: "Карточки" }).click();
+    assert.equal(await board.locator("[data-cx=entity]").count(), 4);
+    assert.equal(await board.locator("aside").count(), 0);
+    if (width === 1152)
+      assert.equal(
+        await board
+          .locator(".cards")
+          .evaluate(
+            (el) => new Set([...el.children].map((c) => c.offsetTop)).size,
+          ),
+        1,
+      );
+    await board.getByRole("button", { name: "Варшава", exact: false }).click();
+    assert.equal(await board.locator("[data-cx=entity]").count(), 2);
+    await board.getByRole("button", { name: "Все города" }).click();
+    await board
+      .locator("[data-cx=entity]")
+      .first()
+      .getByText("Подробнее")
+      .click();
+    await p.getByRole("dialog").getByText("Порог CPU").waitFor();
+    await p.keyboard.press("Escape");
+    await board.getByRole("button", { name: "Таблица" }).click();
+    await board.getByRole("button", { name: "Обзор", exact: true }).click();
+    assert.equal(await board.locator("[data-cx=route] button").count(), 4);
+    await board.getByRole("button", { name: "Нагрузка", exact: true }).click();
+    await board.locator("[data-cx=ranking] button").first().click();
+    await board.getByText("delta.15h1.ru", { exact: true }).waitFor();
+    const fieldStyles = (el) => {
+      const c = getComputedStyle(el);
+      return [
+        c.borderColor,
+        c.outlineStyle,
+        c.boxShadow,
+        c.borderRadius,
+        c.borderWidth,
+      ];
+    };
+    const search = p.locator("#catalog input");
+    await search.click();
+    const focused = await search.evaluate(fieldStyles);
+    assert.deepEqual(focused.slice(0, 3), [
+      "rgb(203, 255, 40)",
+      "none",
+      "none",
+    ]);
+    await p.locator("#Input input:enabled").fill("valid");
+    for (const selector of [
+      "#Input input:enabled",
+      "#Textarea textarea",
+      "#NumberField input",
+      "#Combobox input",
+    ]) {
+      const field = p.locator(selector);
+      await field.focus();
+      assert.deepEqual(await field.evaluate(fieldStyles), focused, selector);
+    }
+    const invalid = p.locator("#Input input:enabled");
+    const saved = await invalid.inputValue();
+    await invalid.fill("");
+    assert.equal(
+      (await invalid.evaluate(fieldStyles))[0],
+      "rgb(255, 122, 171)",
+    );
+    await invalid.fill(saved);
+    await p.keyboard.press("Tab");
+    for (const sel of [
+      "#Select .cx-select",
+      "#ServerPicker .cx-choice",
+      "#NumberField .cx-step button",
+    ]) {
+      const el = p.locator(sel).first();
+      await el.focus();
+      assert.deepEqual(await el.evaluate(fieldStyles), focused, sel);
+    }
+    await p.evaluate(() => scrollTo(0, 0));
     const consoleTab = p.getByRole("tab", { name: "Управление", exact: true });
     assert.equal(await consoleTab.count(), 1);
     await consoleTab.click();
@@ -151,6 +229,12 @@ try {
       "Status",
       "Segmented",
       "Workspace",
+      "RoutePath",
+      "LoadRanking",
+      "EntityCard",
+      "InfoField",
+      "SettingsRow",
+      "FilterBar",
       "Sparkline",
       "Button",
       "Input",
@@ -255,7 +339,7 @@ try {
     await p.locator("#catalog input").fill("PromoCode");
     assert.equal(await p.locator(".spec").count(), 1);
     await p.locator("#catalog input").fill("");
-    assert.equal(await p.locator(".spec").count(), 47);
+    assert.equal(await p.locator(".spec").count(), 53);
     assert.deepEqual(errors, []);
     console.log(width, "PASS");
   }

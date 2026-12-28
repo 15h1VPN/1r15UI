@@ -26,12 +26,10 @@ summary:hover {
 }
 #top,
 .row,
-.identity,
 .options,
 .actions,
 #top nav,
-.load,
-.inspect {
+.load {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -60,34 +58,7 @@ summary:hover {
 .intro {
   margin: 18px 0;
 }
-.identity {
-  position: relative;
-  justify-content: space-between;
-  min-height: 205px;
-  padding: 0 3%;
-  isolation: isolate;
-  background: radial-gradient(var(--cx-divider) 0.7px, transparent 0.9px)
-    center/10px 10px;
-}
-.identity h1 {
-  font: 900 clamp(42px, 6vw, 80px)/1 var(--cx-display);
-  letter-spacing: -0.08em;
-  margin: 8px 0;
-}
-.identity h1 span {
-  color: var(--cx-pink);
-}
-.scope {
-  position: absolute;
-  width: min(52%, 475px);
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  z-index: -1;
-}
-.scope svg {
-  max-height: 206px;
-}
+
 .load {
   color: var(--cx-acid);
   gap: 10px;
@@ -96,14 +67,7 @@ summary:hover {
 .hot {
   color: var(--cx-error);
 }
-.inspect {
-  align-items: flex-start;
-  flex-direction: column;
-  overflow-wrap: anywhere;
-}
-.inspect strong {
-  font: 550 15px var(--cx-display);
-}
+
 .pick {
   padding: 0 5px;
   text-decoration: underline;
@@ -217,7 +181,7 @@ pre {
   height: 56px;
   border: 1px solid var(--cx-divider);
 }
-footer {
+main > footer {
   padding: 40px 0;
 }
 @media (max-width: 900px) {
@@ -228,9 +192,7 @@ footer {
     gap: 18px;
     grid-template-columns: 195px minmax(0, 1fr);
   }
-  .identity {
-    padding: 0;
-  }
+
   .row,
   #top nav {
     gap: 10px;
@@ -256,24 +218,7 @@ footer {
   #top {
     gap: 8px;
   }
-  .identity {
-    display: grid;
-    grid-template-columns: 45% 55%;
-    gap: 8px 0;
-    min-height: 0;
-    padding: 16px 0;
-  }
-  .scope {
-    position: static;
-    transform: none;
-    width: 100%;
-  }
-  .identity button {
-    grid-column: span 2;
-  }
-  .identity small {
-    font-size: 10px;
-  }
+
   .options,
   .settings [role="tabpanel"]:not([hidden]) {
     gap: 10px;
@@ -303,26 +248,7 @@ footer {
     flex-wrap: wrap;
   }
 }
-.inspect dl {
-  margin: 0;
-  width: 100%;
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 6px;
-}
-.inspect dt {
-  color: var(--cx-muted);
-}
-.inspect dd {
-  margin: 0;
-}
-.inspect {
-  gap: 12px;
-}
-.inspect strong {
-  overflow-wrap: anywhere;
-  max-width: 100%;
-}
+
 .specs {
   min-width: 0;
 }
@@ -352,4 +278,82 @@ footer {
 }
 .settings [role="tablist"] {
   gap: 14px;
+}
+.mast,
+.mark,
+.filters {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.mast,
+.stats,
+.filters {
+  margin-bottom: 16px;
+}
+.mark .cx-eye {
+  width: 80px;
+}
+.mark h1 {
+  font: 600 clamp(17px, 2vw, 24px) var(--cx-display);
+  margin: 0 0 4px;
+}
+.stats,
+.cards,
+.paths {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));
+  gap: 12px;
+}
+.paths {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+}
+.blank {
+  padding: 16px;
+}
+.settings,
+.sample {
+  border-radius: var(--cx-surface);
+}
+.brand i {
+  display: none;
+}
+.intro .cx-scroll th button {
+  padding-inline: 3px;
+}
+@media (max-width: 730px) {
+  .mark .cx-eye {
+    width: 50px;
+  }
+  .stats {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .stats > div:last-child {
+    grid-column: span 2;
+  }
+  .stats strong {
+    font-size: 18px;
+  }
+  .filters {
+    gap: 6px;
+  }
+
+  .mast [data-cx="segments"] button {
+    padding-inline: 7px;
+  }
+}
+.cards [data-cx="entity"] > header {
+  align-content: start;
+  min-height: 70px;
+  flex-direction: column;
+}
+.cards [data-cx="entity"] {
+  display: flex;
+  flex-direction: column;
+}
+.cards [data-cx="entity"] > footer {
+  margin-top: auto;
 }

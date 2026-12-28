@@ -1,5 +1,12 @@
 <script lang="ts">
   import {
+    RoutePath,
+    LoadRanking,
+    Metric,
+    FilterBar,
+    InfoField,
+    SettingsRow,
+    NodeCard,
     Select,
     Combobox,
     NumberField,
@@ -26,16 +33,7 @@
     mode = $state("Авто"),
     backup = $state(true);
   let name = $state("Private"),
-    deleted = $state(false),
-    loading = $state(false),
-    on = $state(true);
-  function toggle() {
-    loading = true;
-    setTimeout(() => {
-      on = !on;
-      loading = false;
-    }, 850);
-  }
+    deleted = $state(false);
   import type { Component } from "svelte";
   const views = import.meta.glob("./examples/*.svelte", {
     import: "default",
@@ -68,11 +66,61 @@
     Tetta: [31, 33, 28, 41, 18, 36, 33, 41, 28, 44],
     Delta: [21, 39, 33, 55, 59, 48, 68, 72, 65, 89],
   };
-  const rows = $derived(
-    servers.filter((r) => filter === "Все узлы" || Number(r[4]) >= 80),
-  );
+  let layout = $state("Таблица"),
+    region = $state("Все города"),
+    threshold = $state(80),
+    screen = $state("Узлы");
+  const cities = ["Все города", ...new Set(servers.map((r) => r[1]))];
+  const issues = $derived(servers.filter((r) => Number(r[4]) >= threshold));
+  const base = $derived(filter === "Все узлы" ? servers : issues);
+  const inCity = (row: string[], c: string) => c === cities[0] || row[1] === c;
+  const rows = $derived(base.filter((r) => inCity(r, region)));
   const selected = $derived(rows.find((r) => r[0] === active) ?? rows[0]);
+  const avg = servers.reduce((n, r) => n + Number(r[3]), 0) / servers.length;
+  const usage = history.Gamma.map((_, i) =>
+    Math.round(
+      servers.reduce((n, r) => n + history[r[0]][i], 0) / servers.length,
+    ),
+  );
+  function inspect(id: string) {
+    active = id;
+    region = cities[0];
+    filter = "Все узлы";
+    layout = "Таблица";
+    screen = "Узлы";
+  }
   const examples = [
+    {
+      id: "RoutePath",
+      group: "Интерфейс",
+      note: "Путь соединения. Выберите узел для просмотра.",
+    },
+    {
+      id: "LoadRanking",
+      group: "Интерфейс",
+      note: "Рейтинг по последнему замеру и история с отметкой порога.",
+    },
+    {
+      id: "InfoField",
+      group: "Интерфейс",
+      note: "Пара ключ — значение для свойств объекта.",
+    },
+    {
+      id: "SettingsRow",
+      group: "Интерфейс",
+      note: "Пояснение и управление настройкой в одной строке.",
+    },
+    {
+      id: "EntityCard",
+      group: "Интерфейс",
+      note: "Объект со статусом, атрибутами и действиями.",
+    },
+    {
+      id: "FilterBar",
+      group: "Интерфейс",
+      note: "Фильтры с числом совпадений.",
+    },
+
     {
       id: "Workspace",
       group: "Интерфейс",
@@ -320,65 +368,138 @@
   </header>
   <main>
     <div class="intro" id="workspace">
-      <div class="identity">
-        <div>
-          <small>15h1VPN &nbsp; / &nbsp; ДЕМО</small>
-          <h1>IRIS<span>.</span></h1>
-          <Status tone={on ? "ok" : "neutral"}>
-            {loading ? "Смена состояния" : on ? "Подключено" : "Отключено"}
-          </Status>
+      <div class="mast">
+        <div class="mark">
+          <Iris />
+          <div>
+            <h1>Инфраструктура</h1>
+            <small>15h1VPN · демоданные</small>
+          </div>
         </div>
-        <div class="scope">
-          <Iris state={loading ? "sync" : on ? "on" : "off"} />
-        </div>
-        <Button onclick={toggle} {loading}>
-          {on ? "Отключить" : "Подключить"}
-        </Button>
+        <Segmented
+          label="Раздел"
+          options={["Обзор", "Узлы", "Нагрузка"]}
+          bind:value={screen}
+        />
       </div>
-      <Workspace title="Сеть">
-        {#snippet actions()}<Segmented
-            label="Фильтр узлов"
-            options={["Все узлы", "Проблемные"]}
-            bind:value={filter}
-          />{/snippet}
-        <DataTable
-          label="Узлы"
-          columns={["Узел", "Город", "Роль", "RTT", "CPU"]}
-          {rows}
-          selected={selected[0]}
-          searchable={false}
+      <div class="stats">
+        <Metric
+          label="Узлы в сети"
+          value={`${servers.length}`}
+          hint={`${cities.length - 1} города · WireGuard`}
+        /><Metric
+          label="Средняя задержка"
+          value={`${avg} мс`}
+          tone="info"
+          hint="По всем узлам"
+        /><Metric
+          label="Средняя нагрузка"
+          value={`${usage.at(-1)}%`}
+          trend={usage}
+          tone={issues.length ? "error" : "ok"}
+          hint={`Выше порога: ${issues.length}`}
+        />
+      </div>
+      {#if screen === "Узлы"}
+        {#snippet detail()}{#if selected}{@render card(
+              selected,
+            )}{/if}{/snippet}<Workspace
+          title="Узлы сети"
+          inspector={layout === "Таблица" && selected ? detail : undefined}
         >
-          {#snippet cell(text, row, i)}{#if i === 0}<button
-                type="button"
-                class="pick"
-                aria-pressed={selected[0] === text}
-                onclick={() => (active = text)}
+          {#snippet actions()}<Segmented
+              label="Вид"
+              options={["Таблица", "Карточки"]}
+              bind:value={layout}
+            />{/snippet}
+          <div class="filters">
+            <FilterBar
+              label="Город"
+              items={cities.map((name) => ({
+                name,
+                count: base.filter((r) => inCity(r, name)).length,
+              }))}
+              bind:value={region}
+            /><Segmented
+              label="Фильтр узлов"
+              options={["Все узлы", "Проблемные"]}
+              bind:value={filter}
+            />
+          </div>
+          {#if !rows.length}<div class="blank" role="status">
+              Нет узлов по этим условиям <Button
+                variant="outline"
+                onclick={() => {
+                  region = cities[0];
+                  filter = "Все узлы";
+                }}
               >
-                {text}
-              </button>{:else if i === 4}<div
-                class={["load", { hot: Number(text) >= 80 }]}
-              >
-                <Sparkline label="CPU" values={history[row[0]]} />{text}%
-              </div>{:else if i === 3}{text} мс{:else}{text}{/if}{/snippet}
-        </DataTable>
-        {#snippet inspector()}<div class="inspect">
-            <strong>{selected[0].toLowerCase()}.15h1.ru</strong><Status
-              tone={Number(selected[4]) >= 80 ? "error" : "ok"}
+                Сбросить фильтры
+              </Button>
+            </div>
+          {:else if layout === "Карточки"}<div class="cards">
+              {#each rows as row}{@render card(row)}{/each}
+            </div>{:else}
+            <DataTable
+              label="Узлы"
+              columns={["Узел", "Город", "Роль", "RTT", "CPU"]}
+              {rows}
+              selected={selected[0]}
+              searchable={false}
             >
-              {Number(selected[4]) >= 80 ? "Высокая нагрузка" : "В норме"}
-            </Status>
-            <dl>
-              <dt>Город</dt>
-              <dd>{selected[1]}</dd>
-              <dt>Роль</dt>
-              <dd>{selected[2]}</dd>
-              <dt>Задержка</dt>
-              <dd>{selected[3]} мс</dd>
-              <dt>Нагрузка</dt>
-              <dd>{selected[4]}%</dd>
-            </dl>
-          </div>{/snippet}
-      </Workspace>
+              {#snippet cell(text, row, i)}{#if i === 0}<button
+                    type="button"
+                    class="pick"
+                    aria-pressed={selected[0] === text}
+                    onclick={() => (active = text)}
+                  >
+                    {text}
+                  </button>{:else if i === 4}<div
+                    class={["load", { hot: Number(text) >= threshold }]}
+                  >
+                    <Sparkline label="CPU" values={history[row[0]]} />{text}%
+                  </div>{:else if i === 3}{text} мс{:else}{text}{/if}{/snippet}
+            </DataTable>
+          {/if}
+        </Workspace>
+      {:else if screen === "Обзор"}<div class="paths">
+          {#each cities.slice(1) as location}<Workspace title={location}>
+              <RoutePath
+                hops={servers
+                  .filter((r) => r[1] === location)
+                  .map((r) => ({
+                    name: r[0],
+                    role: r[2],
+                    ms: Number(r[3]),
+                    alert: Number(r[4]) >= threshold,
+                  }))}
+                onselect={inspect}
+              />
+            </Workspace>{/each}
+        </div>
+      {:else}<Workspace title="Нагрузка CPU">
+          {#snippet actions()}<small>Последние 10 замеров</small>{/snippet}
+          <LoadRanking
+            {threshold}
+            items={servers.map((r) => ({
+              name: r[0],
+              detail: r[1],
+              values: history[r[0]],
+            }))}
+            onselect={inspect}
+          />
+          {#snippet inspector()}<SettingsRow
+              title="Порог CPU"
+              hint="Меняет подсветку и фильтр проблемных узлов."
+            >
+              <Range
+                label="Проценты"
+                min={20}
+                max={100}
+                bind:value={threshold}
+              />
+            </SettingsRow>{/snippet}
+        </Workspace>{/if}
     </div>
     <div class="settings">
       <Tabs
@@ -515,3 +636,28 @@
       />
     </div>
   </div>{/snippet}
+{#snippet card(row: string[])}<NodeCard
+    name={row[0]}
+    subtitle={`${row[1]} · ${row[2]}`}
+    online
+    load={Number(row[4])}
+    latency={Number(row[3])}
+    trend={history[row[0]]}
+    {threshold}
+  >
+    {#snippet actions()}<span>{row[0].toLowerCase()}.15h1.ru</span><Drawer
+        label="Подробнее"
+        title={row[0]}
+        text={`${row[1]} / ${row[2]}`}
+      >
+        <InfoField
+          label="Адрес"
+          value={`${row[0].toLowerCase()}.15h1.ru`}
+        /><InfoField label="CPU" value={`${row[4]}%`} /><InfoField
+          label="Задержка"
+          value={`${row[3]} мс`}
+        /><SettingsRow title="Порог CPU" hint="Для всех узлов в демо">
+          <Range label="Проценты" min={20} max={100} bind:value={threshold} />
+        </SettingsRow>
+      </Drawer>{/snippet}
+  </NodeCard>{/snippet}

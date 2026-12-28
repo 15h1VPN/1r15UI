@@ -18,6 +18,9 @@
   --cx-pad: 12px;
   --cx-gap: 16px;
   --cx-radius: 5px;
+  --cx-stroke: 2px;
+  --cx-field: #1c1d23;
+  --cx-edge: #70717d;
   --cx-focus: var(--cx-acid);
   --cx-active: color-mix(in srgb, var(--cx-acid) 7%, var(--cx-panel));
 }
@@ -67,7 +70,7 @@
 [data-cx="button"][data-variant="outline"] {
   background: transparent;
   color: var(--cx-fg);
-  border: 1px solid var(--cx-line);
+  border: var(--cx-stroke) solid var(--cx-edge);
   clip-path: none;
 }
 [data-cx="button"][data-variant="danger"] {
@@ -93,8 +96,8 @@
   color: var(--cx-muted);
 }
 [data-cx="field"] input {
-  background: var(--cx-bg);
-  border: 1px solid var(--cx-line);
+  background: var(--cx-field);
+  border: var(--cx-stroke) solid var(--cx-edge);
   padding: 6px var(--cx-pad);
   min-height: var(--cx-height);
   min-width: 0;
@@ -114,9 +117,9 @@
   cursor: pointer;
 }
 [data-cx="control"] button {
-  padding: 3px;
-  background: none;
-  border: 1px solid var(--cx-line);
+  padding: 2px;
+  background: var(--cx-field);
+  border: var(--cx-stroke) solid var(--cx-edge);
   height: 24px;
   width: 24px;
   flex-shrink: 0;
@@ -268,8 +271,8 @@
 [data-cx="box"] .cx-choice,
 [data-cx="field"] :is(select, textarea) {
   width: 100%;
-  background: var(--cx-bg);
-  border: 1px solid var(--cx-line);
+  background: var(--cx-field);
+  border: var(--cx-stroke) solid var(--cx-edge);
   padding: 6px var(--cx-pad);
   min-height: var(--cx-height);
   color-scheme: dark;
@@ -663,6 +666,16 @@
   grid-template-columns: var(--cx-height) 1fr var(--cx-height);
   gap: 4px;
 }
+.cx-step button:enabled:hover,
+.cx-step button:enabled:focus-visible {
+  background: color-mix(in srgb, var(--cx-acid) 17%, var(--cx-field));
+  color: var(--cx-acid);
+  border-color: var(--cx-acid);
+}
+.cx-step button:enabled:active {
+  background: var(--cx-acid);
+  color: var(--cx-bg);
+}
 .cx-step input {
   text-align: center;
 }
@@ -670,11 +683,15 @@
 .cx-select,
 .cx-combo button {
   color: var(--cx-fg);
-  background: var(--cx-bg);
-  border: 1px solid var(--cx-line);
+  background: var(--cx-field);
+  border: var(--cx-stroke) solid var(--cx-edge);
   border-radius: var(--cx-radius);
 }
 .cx-step button {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  line-height: 1;
   font-size: 20px;
 }
 .cx-step button:disabled,
@@ -701,7 +718,7 @@
 }
 .cx-combo button {
   position: absolute;
-  inset: 1px 1px 1px auto;
+  inset: var(--cx-stroke) var(--cx-stroke) var(--cx-stroke) auto;
   width: 38px;
   border: 0;
   background: transparent;
@@ -724,10 +741,9 @@
 }
 .cx-select[aria-expanded="true"],
 .cx-combo:focus-within input,
-.cx-step button:enabled:hover,
 .cx-select:enabled:hover {
   border-color: var(--cx-acid);
-  box-shadow: inset 3px 0 var(--cx-acid);
+
   background: var(--cx-active);
 }
 [data-cx="options"] {
@@ -793,8 +809,8 @@
   flex: none;
   display: grid;
   place-items: center;
-  border: 1px solid var(--cx-line);
-  background: var(--cx-bg);
+  border: var(--cx-stroke) solid var(--cx-edge);
+  background: var(--cx-field);
   border-radius: 50%;
   margin: 0;
   cursor: pointer;
@@ -803,11 +819,12 @@
   content: "";
   width: 10px;
   height: 10px;
-  transform: scale(0) rotate(45deg);
+  border-radius: 50%;
+  transform: scale(0);
   background: var(--cx-acid);
 }
 [data-cx="box"] input[type="radio"]:checked::after {
-  transform: scale(1) rotate(45deg);
+  transform: scale(1);
 }
 [data-cx="box"] input[type="radio"]:checked {
   border-color: var(--cx-acid);
@@ -817,8 +834,14 @@
   justify-content: start;
   padding-inline: var(--cx-pad);
 }
+[data-cx="box"] .cx-row:has(input[type="radio"]) {
+  justify-content: flex-start;
+  border-radius: var(--cx-radius);
+  border-bottom: 0;
+  gap: 12px;
+}
 .cx-row:has(input:checked) {
-  background: var(--cx-active);
+  background: color-mix(in srgb, var(--cx-acid) 12%, var(--cx-panel));
 }
 .cx-row:has(input[type="radio"]) b {
   margin-left: auto;

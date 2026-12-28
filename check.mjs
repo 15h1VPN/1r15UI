@@ -19,6 +19,19 @@ try {
     assert.equal(await consoleTab.count(), 1);
     await consoleTab.click();
     const settings = p.locator(".settings");
+    const plus = settings.locator(".cx-step button").last();
+    await plus.hover();
+    const styles = await plus.evaluate((el) => [
+      getComputedStyle(el).boxShadow,
+      getComputedStyle(el).borderLeftWidth,
+    ]);
+    assert.deepEqual(styles, ["none", "2px"]);
+    assert.equal(
+      await settings
+        .locator("input:checked")
+        .evaluate((el) => getComputedStyle(el, "::after").borderRadius),
+      "50%",
+    );
     await settings.locator(".cx-select").click();
     await p.getByRole("option", { name: "Амстердам" }).click();
     assert.match(await settings.innerText(), /Амстердам/);

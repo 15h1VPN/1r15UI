@@ -1325,25 +1325,16 @@ details[open] > summary:before {
 [data-cx="ranking"] b {
   text-align: right;
 }
-.cx-ticks {
-  display: flex;
-  align-items: end;
-  gap: 5px;
-  height: 50px;
-  position: relative;
+.cx-graph {
+  display: block;
+  min-width: 64px;
+  color: var(--cx-acid);
 }
-.cx-ticks::after {
-  content: "";
-  position: absolute;
-  bottom: var(--threshold);
+.cx-graph[data-hot="true"] {
+  color: var(--cx-error);
+}
+.cx-graph .cx-spark {
+  display: block;
   width: 100%;
-  border-top: 1px dashed var(--cx-muted);
-}
-.cx-ticks i {
-  flex: 1;
-  background: #86baff;
-  border-radius: 3px 3px 0 0;
-}
-.cx-ticks i[data-high="true"] {
-  background: var(--cx-error);
+  height: 44px;
 }

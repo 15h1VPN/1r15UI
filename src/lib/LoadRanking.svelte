@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Sparkline from "./Sparkline.svelte";
   let {
     items,
     threshold = 80,
@@ -21,15 +22,10 @@
       onclick={() => onselect(item.name)}
     >
       <span><strong>{item.name}</strong><small>{item.detail}</small></span><span
-        class="cx-ticks"
-        role="img"
-        aria-label={`Нагрузка, %: ${item.values.join(", ")}`}
-        style:--threshold={`${threshold}%`}
+        class="cx-graph"
+        data-hot={(item.values.at(-1) ?? 0) >= threshold}
       >
-        {#each item.values as val}<i
-            data-high={val >= threshold}
-            style:height={`${Math.max(0, Math.min(100, val))}%`}
-          ></i>{/each}
+        <Sparkline label={`Нагрузка ${item.name}, %`} values={item.values} />
       </span><b>{item.values.length ? item.values.at(-1) + "%" : "—"}</b>
     </button>{:else}Нет замеров{/each}
 </div>

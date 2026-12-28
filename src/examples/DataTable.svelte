@@ -1,12 +1,23 @@
 <script lang="ts">
-  import { DataTable } from "../lib";
+  import { DataTable, Segmented } from "../lib";
+  let mode = $state("Данные");
 </script>
+
+<Segmented
+  label="Состояние таблицы"
+  options={["Данные", "Загрузка", "Пусто", "Сбой"]}
+  bind:value={mode}
+/>
 
 <DataTable
   columns={["Клиент", "Тариф", "Дней"]}
-  rows={[
-    ["aki", "Pro", "30"],
-    ["luna", "Solo", "7"],
-    ["neo", "Pro", "14"],
-  ]}
+  error={mode === "Сбой" ? "Нет соединения" : ""}
+  loading={mode === "Загрузка"}
+  rows={mode === "Пусто"
+    ? []
+    : [
+        ["aki", "Pro", "30"],
+        ["luna", "Solo", "7"],
+        ["neo", "Pro", "14"],
+      ]}
 />

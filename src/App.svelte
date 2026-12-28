@@ -1,6 +1,19 @@
 <script lang="ts">
-  import { Iris, Switch, Button, Input, Confirm, Tabs, Checkbox } from "./lib";
-  let name = $state("Хельсинки"),
+  import {
+    Status,
+    Workspace,
+    Segmented,
+    DataTable,
+    Sparkline,
+    Iris,
+    Switch,
+    Button,
+    Input,
+    Confirm,
+    Tabs,
+    Checkbox,
+  } from "./lib";
+  let name = $state("Private"),
     deleted = $state(false),
     loading = $state(false),
     on = $state(true);
@@ -28,7 +41,44 @@
     );
   }
   let query = $state("");
+  let filter = $state("Все узлы"),
+    active = $state("Gamma"),
+    compact = $state(true);
+  const servers = [
+    ["Gamma", "Варшава", "Вход", "12", "32"],
+    ["Beta", "Варшава", "Выход", "16", "57"],
+    ["Tetta", "Амстердам", "Вход", "28", "44"],
+    ["Delta", "Амстердам", "Выход", "96", "89"],
+  ];
+  const history: Record<string, number[]> = {
+    Gamma: [21, 13, 22, 18, 16, 30, 18, 17, 26, 32],
+    Beta: [34, 28, 30, 41, 33, 45, 38, 51, 43, 57],
+    Tetta: [31, 33, 28, 41, 18, 36, 33, 41, 28, 44],
+    Delta: [21, 39, 33, 55, 59, 48, 68, 72, 65, 89],
+  };
+  const rows = $derived(
+    servers.filter((r) => filter === "Все узлы" || Number(r[4]) >= 80),
+  );
+  const selected = $derived(rows.find((r) => r[0] === active) ?? rows[0]);
   const examples = [
+    {
+      id: "Workspace",
+      group: "Интерфейс",
+      note: "Каркас приложения с панелью действий и инспектором.",
+    },
+    { id: "Status", group: "Интерфейс", note: "Подпись состояния, не кнопка." },
+    { id: "Sparkline", group: "Интерфейс", note: "Динамика в ячейке таблицы." },
+    {
+      id: "Segmented",
+      group: "Интерфейс",
+      note: "Переключение фильтра без смены экрана.",
+    },
+    {
+      id: "CopyField",
+      group: "Интерфейс",
+      note: "Ссылка или секрет с копированием.",
+    },
+
     {
       id: "Button",
       group: "Основа",
@@ -213,6 +263,7 @@
   $effect(() => {
     const root = document.documentElement;
     root.dataset.cxGlitch = String(glitch);
+    root.dataset.cxDensity = compact ? "compact" : "normal";
     try {
       localStorage.setItem("cx:glitch", String(glitch));
     } catch {
@@ -225,6 +276,8 @@
       "muted",
       "line",
       "acid",
+      "optic",
+      "divider",
       "pink",
       "error",
     ].map((name) => ({
@@ -236,34 +289,86 @@
   });
 </script>
 
-<header id="top">
-  <strong>1r15UI</strong>
-  <nav>
-    <a href="#catalog">Компоненты</a><a href="#tokens">Токены</a><a
-      href="https://github.com/15h1VPN/1r15UI"
-    >
-      GitHub ↗
-    </a>
-  </nav>
-  <Switch label="Глитчи" bind:checked={glitch} />
-</header>
-<main>
-  <div class="intro">
-    <section>
-      <h1>IRIS<span>_</span></h1>
-      <div class="scope">
-        <Iris state={loading ? "sync" : on ? "on" : "off"} />
-      </div>
-      <div class="row">
+<div class="shell">
+  <header id="top">
+    <a class="brand" href="#workspace"><i></i>1r15UI</a>
+    <nav>
+      <a href="#catalog">Каталог</a><a href="#tokens">Токены</a><a
+        href="https://github.com/15h1VPN/1r15UI"
+      >
+        GitHub ↗
+      </a>
+    </nav>
+    <div class="row">
+      <Switch label="Плотно" bind:checked={compact} /><Switch
+        label="Глитчи"
+        bind:checked={glitch}
+      />
+    </div>
+  </header>
+  <main>
+    <div class="intro" id="workspace">
+      <div class="identity">
+        <div>
+          <small>15h1VPN &nbsp; / &nbsp; ДЕМО</small>
+          <h1>IRIS<span>.</span></h1>
+          <Status tone={on ? "ok" : "neutral"}>
+            {loading ? "Смена состояния" : on ? "Подключено" : "Отключено"}
+          </Status>
+        </div>
+        <div class="scope">
+          <Iris state={loading ? "sync" : on ? "on" : "off"} />
+        </div>
         <Button onclick={toggle} {loading}>
           {on ? "Отключить" : "Подключить"}
-        </Button><small>VPN / ДЕМО</small>
+        </Button>
       </div>
-    </section>
-    <aside>
-      <div class="panelhead">
-        Панель клиента <span aria-hidden="true">◢◢◢</span>
-      </div>
+      <Workspace title="Сеть">
+        {#snippet actions()}<Segmented
+            label="Фильтр узлов"
+            options={["Все узлы", "Проблемные"]}
+            bind:value={filter}
+          />{/snippet}
+        <DataTable
+          label="Узлы"
+          columns={["Узел", "Город", "Роль", "RTT", "CPU"]}
+          {rows}
+          selected={selected[0]}
+          searchable={false}
+        >
+          {#snippet cell(text, row, i)}{#if i === 0}<button
+                type="button"
+                class="pick"
+                aria-pressed={selected[0] === text}
+                onclick={() => (active = text)}
+              >
+                {text}
+              </button>{:else if i === 4}<div
+                class={["load", { hot: Number(text) >= 80 }]}
+              >
+                <Sparkline label="CPU" values={history[row[0]]} />{text}%
+              </div>{:else if i === 3}{text} мс{:else}{text}{/if}{/snippet}
+        </DataTable>
+        {#snippet inspector()}<div class="inspect">
+            <strong>{selected[0].toLowerCase()}.15h1.ru</strong><Status
+              tone={Number(selected[4]) >= 80 ? "error" : "ok"}
+            >
+              {Number(selected[4]) >= 80 ? "Высокая нагрузка" : "В норме"}
+            </Status>
+            <dl>
+              <dt>Город</dt>
+              <dd>{selected[1]}</dd>
+              <dt>Роль</dt>
+              <dd>{selected[2]}</dd>
+              <dt>Задержка</dt>
+              <dd>{selected[3]} мс</dd>
+              <dt>Нагрузка</dt>
+              <dd>{selected[4]}%</dd>
+            </dl>
+          </div>{/snippet}
+      </Workspace>
+    </div>
+    <div class="settings">
       <Tabs
         label="Настройки"
         value="profile"
@@ -272,68 +377,75 @@
           { id: "events", title: "Журнал", content: events },
         ]}
       />
-    </aside>
-  </div>
-  <div id="catalog">
-    <h2>Компоненты / {examples.length}</h2>
-    <p>
-      Все данные тестовые. Кнопки не проводят платежи и не меняют настройки
-      серверов.
-    </p>
-    <Input
-      label="Поиск по каталогу"
-      placeholder="Тариф, нода, Button…"
-      bind:value={query}
-    />{#each groups as group}{#if filtered.some((e) => e.group === group)}<h3>
-          {group}
-        </h3>
-        <nav>
-          {#each filtered.filter((e) => e.group === group) as e}<a
-              href={"#" + e.id}
-            >
-              {e.id}
-            </a>{/each}
-        </nav>{/if}{/each}{#if !filtered.length}<p role="status">
-        Ничего не найдено
-      </p>{/if}
-  </div>
-  {#each filtered as e (e.id)}
-    <section class="spec" id={e.id}>
-      <div>
-        <small>{e.group}</small>
-        <h3>{e.id}</h3>
-        <p>{e.note}</p>
-        <a href="#catalog">↑ Каталог</a>
-      </div>
-      <div class="sample">
-        <e.view />
-        <details>
-          <summary>Код Svelte</summary>
-          <pre><code>{source(e.id)}</code></pre>
-          <Button variant="outline" onclick={() => copy(source(e.id), e.id)}>
-            {copied === e.id
-              ? "Скопировано"
-              : copied === "error" + e.id
-                ? "Выдели код вручную"
-                : "Копировать"}
-          </Button>
-        </details>
-      </div>
-    </section>{/each}
-  <section id="tokens">
-    <h2>Токены / IRIS</h2>
-    <pre><code>{`<html data-cx-glitch="${glitch}">`}</code></pre>
-    <div class="colors">
-      {#each palette as c}<div>
-          <i style:background={c.hex}></i>--cx-{c.name}<br />{c.hex}
-        </div>{/each}
     </div>
-    <h3>Unbounded / Аа 01</h3>
-    <p>IBM Plex Mono / Аа 01</p>
-    <p>Срез угла — var(--cx-cut)</p>
-  </section>
-  <footer><a href="#top">К началу ↑</a></footer>
-</main>
+    <div class="library">
+      <div id="catalog">
+        <h2>Компоненты / {examples.length}</h2>
+        <p>
+          Все данные тестовые. Кнопки не проводят платежи и не меняют настройки
+          серверов.
+        </p>
+        <Input
+          label="Поиск по каталогу"
+          placeholder="Тариф, нода, Button…"
+          bind:value={query}
+        />{#each groups as group}{#if filtered.some((e) => e.group === group)}<h3>
+              {group}
+            </h3>
+            <nav>
+              {#each filtered.filter((e) => e.group === group) as e}<a
+                  href={"#" + e.id}
+                >
+                  {e.id}
+                </a>{/each}
+            </nav>{/if}{/each}{#if !filtered.length}<p role="status">
+            Ничего не найдено
+          </p>{/if}
+      </div>
+      <div class="specs">
+        {#each filtered as e (e.id)}
+          <section class="spec" id={e.id}>
+            <div>
+              <small>{e.group}</small>
+              <h3>{e.id}</h3>
+              <p>{e.note}</p>
+              <a href="#catalog">↑ Каталог</a>
+            </div>
+            <div class="sample">
+              <e.view />
+              <details>
+                <summary>Код Svelte</summary>
+                <pre><code>{source(e.id)}</code></pre>
+                <Button
+                  variant="outline"
+                  onclick={() => copy(source(e.id), e.id)}
+                >
+                  {copied === e.id
+                    ? "Скопировано"
+                    : copied === "error" + e.id
+                      ? "Выдели код вручную"
+                      : "Копировать"}
+                </Button>
+              </details>
+            </div>
+          </section>{/each}
+      </div>
+    </div>
+    <section id="tokens">
+      <h2>Токены / IRIS</h2>
+      <pre><code>{`<html data-cx-glitch="${glitch}">`}</code></pre>
+      <div class="colors">
+        {#each palette as c}<div>
+            <i style:background={c.hex}></i>--cx-{c.name}<br />{c.hex}
+          </div>{/each}
+      </div>
+      <h3>Unbounded / Аа 01</h3>
+      <p>IBM Plex Mono / Аа 01</p>
+      <p>Срез угла — var(--cx-cut)</p>
+    </section>
+    <footer><a href="#top">К началу ↑</a></footer>
+  </main>
+</div>
 {#snippet profile()}{#if deleted}<p role="status">Профиль удалён</p>
     <Button onclick={() => (deleted = false)}>Восстановить</Button>{:else}<Input
       label="Название профиля"

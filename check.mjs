@@ -37,15 +37,37 @@ try {
     assert.equal(await motion(), "none");
     await p.emulateMedia({ reducedMotion: "reduce" });
     assert.equal(await role("switch").count(), 1);
+    const dash = p.locator("#workspace");
+    assert.equal(await dash.locator("tbody tr").count(), 4);
+    await dash.getByRole("button", { name: "Проблемные" }).click();
+    assert.equal(await dash.locator("tbody tr").count(), 1);
+    await dash.getByRole("button", { name: "Все узлы" }).click();
+    await dash.getByRole("button", { name: "Beta", exact: true }).click();
+    await dash.getByText("beta.15h1.ru", { exact: true }).waitFor();
+    await dash.getByRole("button", { name: "Gamma", exact: true }).click();
+    assert.equal(
+      await p.getByText("Нет событий", { exact: true }).isVisible(),
+      false,
+    );
+    const density = p.getByRole("switch", { name: "Плотно" });
+    const height = () =>
+      dash
+        .locator("tbody tr")
+        .first()
+        .evaluate((e) => e.clientHeight);
+    const compact = await height();
+    await density.click();
+    assert((await height()) > compact);
+    await density.click();
     await p.screenshot({ path: `iris-${width}.png`, fullPage: false });
     assert(await p.evaluate(() => document.body.scrollWidth <= innerWidth));
     await role("switch").press("Space");
     assert.equal(await role("switch").getAttribute("aria-checked"), "true");
     await role("checkbox").click();
     assert.equal(await role("checkbox").getAttribute("aria-checked"), "true");
-    await role("textbox").fill("");
+    await p.getByLabel("Название профиля").fill("");
     await p.locator("[aria-invalid=true]").first().waitFor();
-    await role("textbox").fill("Oslo");
+    await p.getByLabel("Название профиля").fill("Oslo");
     const open = p.getByText("Удалить профиль", { exact: true }).first();
     await open.click();
     await role("dialog").waitFor();
@@ -56,6 +78,11 @@ try {
     await role("tab").press("ArrowRight");
     await p.getByText("Нет событий", { exact: true }).waitFor();
     for (const component of [
+      "CopyField",
+      "Status",
+      "Segmented",
+      "Workspace",
+      "Sparkline",
       "Button",
       "Input",
       "Checkbox",
@@ -113,6 +140,22 @@ try {
     await p.getByText("Настройки сброшены", { exact: true }).waitFor();
     assert(await p.evaluate(() => document.body.scrollWidth <= innerWidth));
 
+    const grid = p.locator("#DataTable");
+    await grid.getByRole("button", { name: /Дней/ }).click();
+    assert.equal(await grid.locator("tbody td").first().innerText(), "luna");
+    for (const [mode, message] of [
+      ["Сбой", "Нет соединения"],
+      ["Пусто", "Нет данных"],
+      ["Загрузка", "Загрузка…"],
+    ]) {
+      await grid.getByRole("button", { name: mode, exact: true }).click();
+      await grid.getByText(message, { exact: true }).waitFor();
+    }
+    await grid.getByRole("button", { name: "Данные", exact: true }).click();
+    const secret = p.locator("#CopyField .cx-row");
+    assert(!(await secret.innerText()).includes("demo-token"));
+    await secret.getByText("Показать").click();
+    assert((await secret.innerText()).includes("demo-token"));
     await p.locator("#DataTable input").fill("zzzz");
     await p
       .locator("#DataTable")
@@ -143,7 +186,7 @@ try {
     await p.locator("#catalog input").fill("PromoCode");
     assert.equal(await p.locator(".spec").count(), 1);
     await p.locator("#catalog input").fill("");
-    assert.equal(await p.locator(".spec").count(), 42);
+    assert.equal(await p.locator(".spec").count(), 47);
     assert.deepEqual(errors, []);
     console.log(width, "PASS");
   }

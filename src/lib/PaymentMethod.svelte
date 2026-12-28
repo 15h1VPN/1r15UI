@@ -1,4 +1,5 @@
 <script lang="ts">
+  import RadioGroup from "./RadioGroup.svelte";
   let {
     items,
     value = $bindable(),
@@ -6,10 +7,4 @@
     $props();
 </script>
 
-<fieldset data-cx="box">
-  <legend>Способ оплаты</legend>{#each items as item}<label class="cx-row">
-      <input type="radio" bind:group={value} value={item.id} />{item.label}<b>
-        {item.detail}
-      </b>
-    </label>{/each}
-</fieldset>
+<RadioGroup label="Способ оплаты" options={items} bind:value />

@@ -1,5 +1,11 @@
 <script lang="ts">
   import {
+    Select,
+    Combobox,
+    NumberField,
+    Range,
+    RadioGroup,
+    Drawer,
     Status,
     Workspace,
     Segmented,
@@ -13,6 +19,12 @@
     Tabs,
     Checkbox,
   } from "./lib";
+  let city = $state("Варшава"),
+    node = $state("Gamma"),
+    limit = $state(60),
+    attempts = $state(3),
+    mode = $state("Авто"),
+    backup = $state(true);
   let name = $state("Private"),
     deleted = $state(false),
     loading = $state(false),
@@ -375,6 +387,7 @@
         items={[
           { id: "profile", title: "Профиль", content: profile },
           { id: "events", title: "Журнал", content: events },
+          { id: "controls", title: "Управление", content: controls },
         ]}
       />
     </div>
@@ -463,3 +476,42 @@
       onconfirm={() => (deleted = true)}
     />{/if}{/snippet}
 {#snippet events()}<p>Нет событий</p>{/snippet}
+{#snippet controls()}<div class="controls">
+    <div>
+      <Select
+        label="Регион"
+        options={["Варшава", "Амстердам"]}
+        bind:value={
+          () => city,
+          (v) => {
+            city = v;
+            node = servers.find((r) => r[1] === v)?.[0] ?? "";
+          }
+        }
+      /><Combobox
+        label="Узел"
+        options={servers.filter((r) => r[1] === city).map((r) => r[0])}
+        bind:value={node}
+      />
+    </div>
+    <div>
+      <NumberField
+        label="Попытки подключения"
+        min={1}
+        max={10}
+        bind:value={attempts}
+      /><Range label="Лимит трафика, ГБ" min={1} max={100} bind:value={limit} />
+    </div>
+    <RadioGroup
+      label="Маршрут"
+      options={["Авто", "Вручную"]}
+      bind:value={mode}
+    />
+    <div>
+      <Switch label="Резервный канал" bind:checked={backup} /><Drawer
+        label="Сводка"
+        title={city}
+        text={`${mode} · ${node} · ${limit} ГБ · Попыток: ${attempts ?? "—"} · Резерв: ${backup ? "да" : "нет"}`}
+      />
+    </div>
+  </div>{/snippet}

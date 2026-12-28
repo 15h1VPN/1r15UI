@@ -14,10 +14,16 @@
       {online ? "В сети" : "Офлайн"}
     </span>
   </div>
-  {#if online}Задержка {latency} мс · CPU {load}%<meter
+  {#if online}Задержка {latency} мс · CPU {load}%
+    <div
+      class="cx-bar"
+      role="meter"
       aria-label="CPU"
-      min="0"
-      max="100"
-      value={load}
-    ></meter>{/if}
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow={Math.max(0, Math.min(100, load))}
+    >
+      <i style:transform={`scaleX(${Math.max(0, Math.min(100, load)) / 100})`}
+      ></i>
+    </div>{/if}
 </div>

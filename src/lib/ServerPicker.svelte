@@ -10,6 +10,7 @@
 
 <div data-cx="box">
   {#each nodes as node}<button
+      type="button"
       class="cx-choice"
       disabled={node.ms === null}
       aria-pressed={value === node.id}

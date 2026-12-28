@@ -15,6 +15,14 @@ try {
       process.env.SHOWCASE_URL || pathToFileURL("demo/index.html").href,
     );
     await p.evaluate(() => document.fonts.ready);
+    const consoleTab = p.getByRole("tab", { name: "Управление", exact: true });
+    assert.equal(await consoleTab.count(), 1);
+    await consoleTab.click();
+    const settings = p.locator(".settings");
+    await settings.locator(".cx-select").click();
+    await p.getByRole("option", { name: "Амстердам" }).click();
+    assert.match(await settings.innerText(), /Амстердам/);
+    await p.getByRole("tab", { name: "Профиль", exact: true }).first().click();
     const role = (r) =>
       r === "switch"
         ? p.getByRole(r, { name: "Автоподключение" })
@@ -37,6 +45,54 @@ try {
     assert.equal(await motion(), "none");
     await p.emulateMedia({ reducedMotion: "reduce" });
     assert.equal(await role("switch").count(), 1);
+    assert.equal(await p.locator("select,datalist,input[list]").count(), 0);
+    const selector = p.locator("#Select [role=combobox]");
+    const list = p.getByRole("listbox");
+    await selector.click();
+    await list.waitFor();
+    const anim = () =>
+      list.evaluate((el) => getComputedStyle(el).animationName);
+    assert.equal(await anim(), "none");
+    await p.keyboard.press("ArrowDown");
+    await p.keyboard.press("Enter");
+    await list.waitFor({ state: "hidden" });
+    assert.match(await selector.innerText(), /Германия/);
+    await p.emulateMedia({ reducedMotion: "no-preference" });
+    await selector.click();
+    await list.waitFor();
+    assert.match(await anim(), /cx-/);
+    await p.keyboard.press("Escape");
+    await list.waitFor({ state: "hidden" });
+    assert(await selector.evaluate((el) => el === document.activeElement));
+    await p.emulateMedia({ reducedMotion: "reduce" });
+    const combo = p.locator("#Combobox input");
+    await combo.fill("Нид");
+    await list.waitFor();
+    assert.equal(await p.getByRole("option").count(), 1);
+    await p.getByRole("option", { name: "Нидерланды" }).click();
+    assert.equal(await combo.inputValue(), "Нидерланды");
+    for (const id of ["RadioGroup", "Range", "NumberField"])
+      assert.equal(
+        await p
+          .locator("#" + id + " input")
+          .first()
+          .evaluate((el) => getComputedStyle(el).appearance),
+        "none",
+      );
+    await p.locator("#NumberField .cx-step button").last().click();
+    assert.equal(await p.locator("#NumberField input").inputValue(), "4");
+    await p.locator("#Range input").press("ArrowRight");
+    assert.equal(await p.locator("#Range input").inputValue(), "4");
+    assert(
+      await p.evaluate(
+        () =>
+          getComputedStyle(document.documentElement).scrollbarColor !==
+            "auto" ||
+          getComputedStyle(document.documentElement, "::-webkit-scrollbar")
+            .width === "10px",
+      ),
+    );
+    await p.evaluate(() => scrollTo(0, 0));
     const dash = p.locator("#workspace");
     assert.equal(await dash.locator("tbody tr").count(), 4);
     await dash.getByRole("button", { name: "Проблемные" }).click();

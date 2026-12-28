@@ -326,3 +326,30 @@ footer {
 .specs {
   min-width: 0;
 }
+.controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 196px), 1fr));
+  gap: 22px;
+  width: 100%;
+}
+.controls > div {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  min-width: 0;
+}
+.controls [data-cx="field"] {
+  gap: 5px;
+}
+.controls output {
+  color: var(--cx-acid);
+}
+.controls legend {
+  margin-top: 0;
+}
+.controls fieldset .cx-row {
+  justify-content: flex-start;
+}
+.settings [role="tablist"] {
+  gap: 14px;
+}

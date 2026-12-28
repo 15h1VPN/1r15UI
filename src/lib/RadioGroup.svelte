@@ -1,4 +1,5 @@
 <script lang="ts">
+  const group = $props.id();
   let {
     label,
     options,
@@ -14,6 +15,7 @@
   <legend>{label}</legend>{#each options as o}<label class="cx-row">
       <input
         type="radio"
+        name={group}
         bind:group={value}
         value={typeof o === "string" ? o : o.id}
       />{typeof o === "string"

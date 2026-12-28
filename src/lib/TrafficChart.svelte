@@ -10,6 +10,7 @@
 <div data-cx="box" data-design="TrafficChart">
   <div class="cx-chart">
     {#each points as pt, i}<button
+        type="button"
         aria-label={`${pt.label}: ${pt.value} ${unit}`}
         aria-pressed={i === selected}
         onclick={() => (selected = i)}
